@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống An Toàn MRI - BỆNH VIỆN ĐA KHOA THỦ ĐỨC</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f1f5f9; color: #334155; margin: 0; padding: 0; }
+        nav { background-color: #1d4ed8; color: white; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .nav-brand { font-weight: bold; font-size: 18px; }
+        .container { max-width: 900px; margin: 20px auto; padding: 0 15px; }
+        .panel { background: white; border-radius: 8px; padding: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; margin-bottom: 25px; }
+        .hidden-section { display: none !important; }
+        .header-container { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #1d4ed8; padding-bottom: 15px; margin-bottom: 20px; }
+        .header-text { flex: 1; text-align: left; }
+        .header-text h1 { color: #1e3a8a; margin: 0; font-size: 22px; text-transform: uppercase; line-height: 1.3; font-weight: bold; }
+        .header-text p { margin: 5px 0 0 0; font-weight: bold; color: #1d4ed8; font-style: italic; font-size: 14px; }
+        .info-note { background-color: #f8fafc; border-left: 4px solid #d97706; padding: 12px; margin-bottom: 20px; font-size: 13.5px; line-height: 1.5; color: #334155; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-size: 14px; font-weight: bold; margin-bottom: 5px; color: #475569; }
+        .form-group input, .form-group select { padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px; }
+        .group-header { padding: 10px; color: white; font-weight: bold; font-size: 13.5px; text-transform: uppercase; border-radius: 4px; margin-top: 25px; margin-bottom: 10px; }
+        .bg-danger-mri { background-color: #b91c1c; }
+        .bg-warning-mri { background-color: #d97706; }
+        .bg-info-mri { background-color: #2563eb; }
+        .q-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 10px; border-bottom: 1px dashed #cbd5e1; font-size: 13.5px; }
+        .q-text-wrapper { flex: 1; padding-right: 15px; }
+        .q-options { display: flex; gap: 15px; }
+        .q-options label { font-weight: bold; cursor: pointer; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 4px; background: #f8fafc; }
+        .commitment-box { background: #f0fdf4; border: 1px solid #bbf7d0; padding: 15px; border-radius: 6px; margin-top: 25px; font-size: 13.5px; }
+        .commitment-box ul { margin: 8px 0 0 0; padding-left: 20px; line-height: 1.6; }
+        .sign-area { border: 2px dashed #cbd5e1; background: #fafafa; border-radius: 6px; height: 120px; position: relative; margin-top: 8px; }
+        .sign-area canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+        .btn-clear { position: absolute; bottom: 8px; right: 8px; background: #e2e8f0; border: none; padding: 4px 8px; font-size: 11px; cursor: pointer; border-radius: 4px; }
+        .btn-submit { width: 100%; background-color: #1d4ed8; color: white; border: none; padding: 14px; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; margin-top: 20px; }
+        .table-title { font-size: 18px; color: #1e3a8a; margin-bottom: 15px; font-weight: bold; text-transform: uppercase; border-left: 4px solid #1d4ed8; padding-left: 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 10px; border: 1px solid #cbd5e1; text-align: left; }
+        th { background-color: #f1f5f9; }
+        .badge { padding: 3px 6px; border-radius: 4px; font-weight: bold; font-size: 11px; color: white; }
+        .badge-red { background-color: #dc2626; }
+        .badge-yellow { background-color: #d97706; }
+        .badge-green { background-color: #16a34a; }
+        .btn-view { background-color: #2563eb; color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-content { background: white; padding: 25px; border-radius: 8px; max-width: 650px; width: 100%; max-height: 85vh; overflow-y: auto; position: relative; }
+        .modal-close { position: absolute; top: 15px; right: 15px; background: #64748b; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-modal-print { background-color: #16a34a; color: white; border: none; padding: 10px; font-size: 14px; font-weight: bold; border-radius: 4px; cursor: pointer; margin-top: 15px; width: 100%; }
+        @media print { 
+            nav, button, .no-print, .manager-section, .modal-close, .btn-modal-print, .btn-clear { display: none !important; } 
+            body { background: white; color: black; }
+            .modal { position: absolute; left: 0; top: 0; background: white; display: block; }
+            .modal-content { box-shadow: none; padding: 0; width: 100%; }
+            .panel { box-shadow: none; border: none; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="no-print">
+        <div class="nav-brand">🧲 HỆ THỐNG AN TOÀN MRI - BỆNH VIỆN ĐA KHOA THỦ ĐỨC</div>
+    </nav>
+
+    <div class="container">
+        <!-- FORM KHAI BÁO CỦA BỆNH NHÂN -->
+        <section class="panel">
+            <div class="header-container">
+                <div class="header-text">
+                    <h1>HƯỚNG DẪN AN TOÀN</h1>
+                    <p>Áp dụng trước khi chụp Cộng hưởng từ MRI - Bệnh viện Đa khoa Thủ Đức</p>
+                    <span style="font-size:12px; color:#475569; font-weight:bold;">Chuyên nghiệp – Tận tâm – Vươn tầm chất lượng</span>
+                </div>
+            </div>
+
+            <div class="info-note">
+                <strong>Thông tin cung cấp cho bệnh nhân trước khi chụp Cộng hưởng từ (CHT):</strong><br>
+                Máy Cộng hưởng từ - MRI là một khối nam châm có từ trường rất mạnh, bệnh nhân phải nằm trong phòng kín. Các đồ vật, phương tiện, dụng cụ cấy ghép có chứa hợp chất kim loại trên và trong cơ thể người bệnh có thể bị hỏng, gây ảnh hưởng cho người bệnh, những người xung quanh hoặc gây tổn hại cho hệ thống máy móc. 
+                <br><strong style="color:#b91c1c;">VÌ VẬY, BỆNH NHÂN TUYỆT ĐỐI KHÔNG ĐƯỢC VÀO PHÒNG CỘNG HƯỞNG TỪ (MRI) NẾU KHÔNG CÓ NGƯỜI HƯỚNG DẪN.</strong> Nếu có bất kỳ câu hỏi nào, xin vui lòng trao đổi với Kỹ thuật viên trước khi bước vào phòng chụp MRI.
+            </div>
+
+            <form id="mri-safety-form" onsubmit="submitForm(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Họ và tên bệnh nhân: <span style="color:red">*</span></label>
+                        <input type="text" id="p-name" required placeholder="Nguyễn Văn A">
+                    </div>
+                    <div class="form-group">
+                        <label>Tuổi: <span style="color:red">*</span></label>
+                        <input type="number" id="p-age" required placeholder="Ví dụ: 30">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Chiều cao (cm): <span style="color:red">*</span></label>
+                        <input type="number" id="p-height" required placeholder="Ví dụ: 165">
+                    </div>
+                    <div class="form-group">
+                        <label>Cân nặng (kg): <span style="color:red">*</span></label>
+                        <input type="number" id="p-weight" required placeholder="Ví dụ: 60">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Số điện thoại: <span style="color:red">*</span></label>
+                        <input type="tel" id="p-phone" required placeholder="Số điện thoại liên lạc">
+                    </div>
+                    <div class="form-group">
+                        <label>Đã từng chụp Cộng hưởng từ trước đây chưa? <span style="color:red">*</span></label>
+                        <select id="p-history-mri" required>
+                            <option value="">-- Chọn đáp án --</option>
+                            <option value="Có">Có</option>
+                            <option value="Không">Không</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- CÁC NHÓM CÂU HỎI SÀNG LỌC -->
+                <div class="group-header bg-danger-mri">🛑 NHÓM TRƯỚC KHI VÀO PHÒNG: TUYỆT ĐỐI KHÔNG VÀO NẾU ĐANG MANG HOẶC CÓ CẤY GHÉP DƯỚI ĐÂY</div>
+                <div id="group-1"></div>
+
+                <div class="group-header bg-warning-mri">⚠️ NHÓM THÔNG BÁO TRƯỚC CHO BÁC SĨ, KỸ THUẬT VIÊN VỀ CÁC DỤNG CỤ ĐIỆN TỬ / Y TẾ TRONG CƠ THỂ</div>
+                <div id="group-2"></div>
+                <div class="form-group" style="margin: 10px; gap: 5px;">
+                    <label style="font-size: 13px; color:#475569;">Nếu có đặt Stents mạch vành / Van tim, xin ghi rõ thời gian đặt:</label>
+                    <input type="text" id="stent-time" placeholder="Ví dụ: Đặt tháng 05/2023">
+                </div>
+
+                <div class="group-header bg-info-mri">🧪 NHÓM TIỀN SỬ DỊ ỨNG, THUỐC ĐỐI QUANG TỪ & TRẠNG THÁI KHÁC</div>
+                <div id="group-3"></div>
+                <div class="form-group" style="margin: 10px; gap: 5px;">
+                    <label style="font-size: 13px; color:#475569;">Nếu từng dị ứng thuốc, xin ghi rõ loại thuốc:</label>
+                    <input type="text" id="allergy-detail" placeholder="Ví dụ: Dị ứng thuốc đối quang từ">
+                </div>
+                <div class="form-group" style="margin: 10px; gap: 5px;">
+                    <label style="font-size: 13px; color:#475569;">Các thuốc điều trị hiện đang sử dụng (nếu có):</label>
+                    <input type="text" id="current-meds" placeholder="Ví dụ: Thuốc huyết áp, tim mạch...">
+                </div>
+
+                <!-- PHẦN CAM KẾT -->
+                <div class="commitment-box">
+                    <label style="color:#b91c1c; font-weight:bold; font-size:14px;">Ý KIẾN QUYẾT ĐỊNH CỦA BỆNH NHÂN: <span style="color:red">*</span></label>
+                    <div style="margin: 8px 0;">
+                        <label style="color:#16a34a; font-weight:bold; margin-right:20px; cursor:pointer;"><input type="radio" name="agreement" value="ĐỒNG Ý" required> Tôi ĐỒNG Ý chụp cộng hưởng từ và tiêm thuốc đối quang từ (nếu cần)</label>
+                        <br><br>
+                        <label style="color:#dc2626; font-weight:bold; cursor:pointer;"><input type="radio" name="agreement" value="KHÔNG ĐỒNG Ý"> Tôi KHÔNG ĐỒNG Ý thực hiện chụp</label>
+                    </div>
+                    
+                    <strong>Tôi đã tìm hiểu về AN TOÀN CỘNG HƯỞNG TỪ và được tư vấn, giải thích. Tôi cam kết như sau:</strong>
+                    <ul>
+                        <li>Đã hiểu rõ về lợi ích và những vấn đề bất thường, các rủi ro có thể xảy ra trong quá trình chụp MRI và tiêm thuốc đối quang từ (nếu cần).</li>
+                        <li>Không khiếu nại, khiếu kiện các rủi ro (nếu có) và những vấn đề liên quan trong quá trình thực hiện chụp MRI và tiêm thuốc đối quang từ (nếu có).</li>
+                        <li>Tôn trọng nhân viên y tế và tuân thủ các nội quy/ quy định của bệnh viện trong quá trình thực hiện dịch vụ.</li>
+                        <li>Hợp tác đầy đủ với nhân viên y tế và cung cấp trung thực, đầy đủ các thông tin tình trạng sức khỏe.</li>
+                    </ul>
+                </div>
+
+                <!-- KHUNG KÝ TÊN -->
+                <div class="form-group" style="margin-top: 15px;">
+                    <label>Bệnh nhân hoặc người đại diện ký tên vào khung dưới đây: <span style="color:red">*</span></label>
+                    <div class="sign-area">
+                        <canvas id="signature-canvas"></canvas>
+                        <button type="button" class="btn-clear" onclick="clearSign()">Xóa ký lại</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">🚀 GỬI PHIẾU XÁC NHẬN AN TOÀN</button>
+            </form>
+        </section>
+
+        <!-- BẢNG QUẢN LÝ DÀNH CHO KỸ THUẬT VIÊN PHÒNG MRI -->
+        <section class="panel manager-section">
+            <div class="table-title">📋 DANH SÁCH BỆNH NHÂN ĐÃ KHAI BÁO TRONG NGÀY</div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Thời gian</th>
+                            <th>Họ Tên Bệnh Nhân</th>
+                            <th>Thông Tin Chi Tiết</th>
+                            <th>Mức Nguy Cơ</th>
+                            <th>Quyết Định</th>
+                            <th>Hành Động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="result-tbody">
+                        <tr><td colspan="6" style="text-align:center; color:#94a3b8;">Chưa có dữ liệu nào được ghi nhận.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- CỬA SỔ XEM CHI TIẾT ĐỂ IN ẤN LƯU HỒ SƠ -->
+    <div id="detail-modal" class="modal hidden-section">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">Đóng X</button>
+            <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 15px;">
+                <h2 style="margin: 0; color: #1e3a8a; text-transform: uppercase; font-size:18px;">HƯỚNG DẪN AN TOÀN ÁP DỤNG TRƯỚC KHI CHỤP CỘNG HƯỞNG TỪ (MRI)</h2>
+                <p style="margin: 5px 0 0 0; font-size: 13px; font-weight: bold; color: #1d4ed8;">BỆNH VIỆN ĐA KHOA THỦ ĐỨC</p>
+            </div>
+            <div id="modal-patient-info" style="line-height: 1.7; font-size: 14px; margin-bottom: 15px;"></div>
+            <h4 style="border-bottom: 1px solid #cbd5e1; padding-bottom: 5px; margin-top: 15px; color:#b91c1c;">⚠️ CÁC DỊ VẬT / CẤY GHÉP VÀ NGUY CƠ ĐƯỢC GHI NHẬN:</h4>
+            <ul id="modal-danger-list" style="padding-left:20px; color:#b91c1c; font-weight:bold; font-size:13px; line-height:1.5;"></ul>
+            <div style="margin-top: 35px; display: flex; justify-content: space-between;">
+                <div style="text-align: center; width: 45%; font-size:13px;"><strong>BÁC SĨ / KTV PHÒNG MRI</strong><br><br><br><br><span>(Ký, ghi rõ họ tên)</span></div>
+                <div style="text-align: center; width: 45%; font-size:13px;">
+                    <strong>BỆNH NHÂN / NGƯỜI ĐẠI DIỆN</strong><br>
+                    <div style="margin-top: 5px; height: 60px;"><img id="modal-signature-img" src="" alt="Chữ ký" style="max-height:55px;"></div>
+                    <span id="modal-signature-name" style="font-weight: bold;"></span>
+                </div>
+            </div>
+            <button class="btn-modal-print" onclick="window.print()">🖨️ IN PHIẾU KHAI BÁO LƯU BỆNH ÁN</button>
+        </div>
+    </div>
+
+    <script>
+        const LIST_G1 = [
+            "Máy cấy ghép điện cực ốc tai, máy tạo xung kích thích thần kinh.",
+            "Dụng cụ cấy ghép xương ức, máy kích thích phát triển xương.",
+            "Dị vật kim loại trong nhãn cầu, tiền sử chấn thương, phẫu thuật mắt.",
+            "Metal clips cầm máu phình mạch não.",
+            "Thiết thiết bị cấy ghép chống trào ngược dạ dày.",
+            "Bơm tiêm Insulin.",
+            "Đồng hồ, điện thoại di động, máy tính điện tử bỏ túi, thẻ tín dụng.",
+            "Các loại trang sức, kẹp, cặp tóc, khóa kéo kim loại.",
+            "Các đồ kim loại (Khuyên vòng) và các dạng săm trổ có chứa kim loại.",
+            "Hàm răng giả, máy trợ thính có thể tháo lắp được.",
+            "Các loại bút, dao kéo nhỏ, kính đeo mắt, bật lighter..."
+        ];
+        const LIST_G2 = [
+            "Các loại van tim nhân tạo, stents mạch vành.",
+            "Máy tạo nhịp tim, máy chống rung tim.",
+            "Các cổng để tiêm truyền thuốc, hóa chất cấy vào cơ thể.",
+            "Các dụng cụ điện tử được cấy vào cơ thể.",
+            "Các loại vis, tấm kim loại được kẹp phẫu thuật.",
+            "Chi giả hoặc khớp giả bằng kim loại.",
+            "Tiền sử phẫu thuật sọ não, cột sống, tai, mắt, mạch máu….",
+            "Có các hình xăm trên da: mi mắt giả, khuyên, vòng kim loại trên cơ thể….",
+            "Khách hàng hay lo lắng hoặc mắc chứng sợ phòng kín.",
+            "Phụ nữ đang mang thai hoặc nghi ngờ có thai."
+        ];
+        const LIST_G3 = [
+            "Đã từng bị phản ứng dị ứng thuốc hoặc có tiền sử dị ứng, mề đay, hen phế quản, thời tiết, thực phẩm?",
+            "Có bị tiêu chảy mất nước không?",
+            "Có đang cho con bú không?",
+            "Có tiền sử bệnh tim, gan, thận nặng, thiếu máu hồng cầu liềm, tiểu đường không?"
+        ];
+
+        let database = [];
+
+        function loadQuestions() {
+            const makeRows = (arr, code) => arr.map((item, index) => `
+                <div class="q-row">
+                    <div class="q-text-wrapper"><span>🔹 ${item}</span></div>
+                    <div class="q-options">
+                        <label><input type="radio" name="${code}_${index}" value="Có" required> <span style="color:#dc2626;">Có</span></label>
+                        <label><input type="radio" name="${code}_${index}" value="Không" required> <span style="color:#16a34a;">Không</span></label>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('group-1').innerHTML = makeRows(LIST_G1, 'G1');
+            document.getElementById('group-2').innerHTML = makeRows(LIST_G2, 'G2');
+            document.getElementById('group-3').innerHTML = makeRows(LIST_G3, 'G3');
+        }
+
+        let cv, cx, active = false;
+        function setupCanvas() {
+            cv = document.getElementById('signature-canvas'); cx = cv.getContext('2d');
+            cv.width = cv.parentElement.offsetWidth; cv.height = cv.parentElement.offsetHeight;
+            cx.lineWidth = 3; cx.lineCap = 'round'; cx.strokeStyle = '#1e3a8a';
+            const getPos = (e) => { let r = cv.getBoundingClientRect(); return { x: (e.clientX || e.touches[0].clientX) - r.left, y: (e.clientY || e.touches[0].clientY) - r.top }; };
+            cv.onmousedown = (e) => { active = true; cx.beginPath(); let p = getPos(e); cx.moveTo(p.x, p.y); };
+            cv.onmousemove = (e) => { if(!active) return; let p = getPos(e); cx.lineTo(p.x, p.y); cx.stroke(); };
+            window.onmouseup = () => active = false;
+            cv.ontouchstart = (e) => { active = true; cx.beginPath(); let p = getPos(e); cx.moveTo(p.x, p.y); };
+            cv.ontouchmove = (e) => { if(!active) return; e.preventDefault(); let p = getPos(e); cx.lineTo(p.x, p.y); cx.stroke(); };
+            window.ontouchend = () => active = false;
+        }
+        function clearSign() { cx.clearRect(0, 0, cv.width, cv.height); }
+
+        function loadFromLocalStorage() {
+            const stored = localStorage.getItem('mri_offline_db_thuduc');
+            if (stored) { database = JSON.parse(stored); renderTable(); }
+        }
+
+        function submitForm(e) {
+            e.preventDefault();
+            let riskColor = "GREEN"; let dangerousAnswers = [];
+
+            LIST_G1.forEach((item, i) => { if(document.querySelector(`input[name="G1_${i}"]:checked`)?.value === "Có") { riskColor = "RED"; dangerousAnswers.push(item); } });
+            LIST_G2.forEach((item, i) => { if(document.querySelector(`input[name="G2_${i}"]:checked`)?.value === "Có") { if(riskColor !== "RED") riskColor = "YELLOW"; dangerousAnswers.push(item); } });
+            LIST_G3.forEach((item, i) => { if(document.querySelector(`input[name="G3_${i}"]:checked`)?.value === "Có") { if(riskColor !== "RED") riskColor = "YELLOW"; dangerousAnswers.push(item); } });
+
+            const payload = {
+                time: new Date().toLocaleTimeString('vi-VN') + " " + new Date().toLocaleDateString('vi-VN'),
+                name: document.getElementById('p-name').value, age: document.getElementById('p-age').value, phone: document.getElementById('p-phone').value, height: document.getElementById('p-height').value, weight: document.getElementById('p-weight').value,
+                history: document.getElementById('p-history-mri').value, color: riskColor,
+                agree: document.querySelector('input[name="agreement"]:checked').value === "ĐỒNG Ý" ? "ĐỒNG Ý chụp MRI và tiêm đối quang từ" : "KHÔNG ĐỒNG Ý thực hiện chụp",
+                dangerousAnswers: dangerousAnswers, signature: cv.toDataURL(),
+                stentTime: document.getElementById('stent-time').value, allergyDetail: document.getElementById('allergy-detail').value, currentMeds: document.getElementById('current-meds').value
+            };
+
+            database.unshift(payload);
+            localStorage.setItem('mri_offline_db_thuduc', JSON.stringify(database));
+            renderTable();
+            alert("Đã lưu phiếu sàng lọc thành công!");
+            document.getElementById('mri-safety-form').reset(); clearSign();
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('result-tbody');
+            if(database.length === 0) { tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#94a3b8;">Chưa có dữ liệu nào được ghi nhận.</td></tr>`; return; }
+            tbody.innerHTML = database.map((p, index) => {
+                let badgeClass = p.color === 'RED' ? 'badge-red' : p.color === 'YELLOW' ? 'badge-yellow' : 'badge-green';
+                return `<tr>
+                    <td>${p.time}</td>
+                    <td><strong>${p.name}</strong> (${p.age} tuổi)</td>
+                    <td>SĐT: ${p.phone}<br>Cao: ${p.height}cm | Nặng: ${p.weight}kg</td>
+                    <td><span class="badge ${badgeClass}">Mức độ ${p.color}</span></td>
+                    <td style="font-weight:bold; font-size:12px;">${p.agree}</td>
+                    <td><button class="btn-view" onclick="openDetail(${index})">Xem & In</button></td>
+                </tr>`;
+            }).join('');
+        }
+
+        function openDetail(index) {
+            const p = database[index]; document.getElementById('modal-signature-name').innerText = p.name;
+            document.getElementById('modal-patient-info').innerHTML = `
+                <strong>Họ và tên bệnh nhân:</strong> ${p.name} &nbsp;&nbsp;&nbsp;&nbsp; <strong>Tuổi:</strong> ${p.age} tuổi <br>
+                <strong>Số điện thoại:</strong> ${p.phone} &nbsp;&nbsp;&nbsp;&nbsp; <strong>Đã chụp CHT trước đây:</strong> ${p.history} <br>
+                <strong>Thể trạng:</strong> Cao ${p.height} cm &nbsp;&nbsp;&nbsp;&nbsp; Nặng ${p.weight} kg <br>
+                ${p.stentTime ? `<strong>Thời gian đặt van/stent:</strong> ${p.stentTime}<br>` : ''}
+                ${p.allergyDetail ? `<strong>Chi tiết dị ứng:</strong> ${p.allergyDetail}<br>` : ''}
+                ${p.currentMeds ? `<strong>Thuốc đang dùng:</strong> ${p.currentMeds}<br>` : ''}
+                <strong>Ý kiến quyết định:</strong> <span style="font-weight:bold; color:#1e3a8a;">${p.agree}</span>
+            `;
+            const ul = document.getElementById('modal-danger-list');
+            ul.innerHTML = p.dangerousAnswers.length === 0 ? "<li style='color:#16a34a;'>✅ KHÔNG GHI NHẬN DỊ VẬT HOẶC NGUY CƠ.</li>" : p.dangerousAnswers.map(item => `<li>❌ ${item}</li>`).join('');
+            document.getElementById('modal-signature-img').src = p.signature;
+            document.getElementById('detail-modal').classList.remove('hidden-section');
+        }
+        function closeModal() { document.getElementById('detail-modal').classList.add('hidden-section'); }
+
+        window.onload = function() { loadQuestions(); setupCanvas(); loadFromLocalStorage(); };
+    </script>
+</body>
+</html>
